@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Sistem deteksi cyberbullying berbasis AI menggunakan NLP (mBERT & mBART) dan Social Network Analysis untuk mengidentifikasi ujaran kebencian di media sosial.">
+    <meta name="keywords" content="cyberbullying, deteksi, NLP, mBERT, mBART, social network analysis, AI">
+    <meta name="author" content="Penelitian Skripsi">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>CyberShield — Sistem Deteksi Cyberbullying AI</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome (SRI hash untuk CDN security) -->
+    <!-- Note: Update SRI hash if version changes -->
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+          integrity="sha512-Avb2QiuDEEvB4bZJYdft2mNjVShBftLdPG8FJ0V7irTLQ8Uo0qcPxh4Plh7eqjn20biNv1YM7CmH0FMfnJqw=="
+          crossorigin="anonymous"
+          referrerpolicy="no-referrer">
+
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+<!-- ============================
+     NAVIGATION
+============================= -->
+<nav class="navbar" id="navbar" role="navigation" aria-label="Main navigation">
+    <div class="nav-container">
+        <div class="nav-brand">
+            <div class="nav-logo-icon" aria-hidden="true">
+                <i class="fas fa-shield-halved"></i>
+            </div>
+            <div>
+                <span class="nav-logo-text">CyberShield</span>
+                <span class="nav-logo-sub">Deteksi Cyberbullying AI</span>
+            </div>
+        </div>
+
+        <div class="nav-links" role="tablist" aria-label="Navigasi halaman">
+            <button class="nav-btn active" data-tab="detect" role="tab" aria-selected="true" aria-controls="tab-detect" id="nav-detect">
+                <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+                <span>Deteksi Teks</span>
+            </button>
+            <button class="nav-btn" data-tab="compare" role="tab" aria-selected="false" aria-controls="tab-compare" id="nav-compare">
+                <i class="fas fa-chart-bar" aria-hidden="true"></i>
+                <span>Perbandingan Model</span>
+            </button>
+            <button class="nav-btn" data-tab="sna" role="tab" aria-selected="false" aria-controls="tab-sna" id="nav-sna">
+                <i class="fas fa-diagram-project" aria-hidden="true"></i>
+                <span>Analisis Jaringan</span>
+            </button>
+            <button class="nav-btn" data-tab="batch" role="tab" aria-selected="false" aria-controls="tab-batch" id="nav-batch">
+                <i class="fas fa-file-csv" aria-hidden="true"></i>
+                <span>Analisis CSV</span>
+            </button>
+        </div>
+
+        <div class="nav-status">
+            <div class="status-dot {% if model_status.mbert or model_status.mbart %}active{% endif %}"
+                 id="model-status-dot"
+                 aria-label="Status model: {% if model_status.mbert or model_status.mbart %}Aktif{% else %}Model belum dimuat{% endif %}">
+            </div>
+            <span class="status-text" id="model-status-text">
+                {% if model_status.mbert or model_status.mbart %}Model Aktif{% else %}Model Belum Dimuat{% endif %}
+            </span>
+        </div>
+    </div>
+</nav>
+
+<!-- ============================
+     HERO SECTION
+============================= -->
+<section class="hero-section" id="hero" aria-labelledby="hero-title">
+    <div class="hero-bg-animation" aria-hidden="true">
+        <div class="hero-particle p1"></div>
+        <div class="hero-particle p2"></div>
+        <div class="hero-particle p3"></div>
+        <div class="hero-particle p4"></div>
+        <div class="hero-glow g1"></div>
+        <div class="hero-glow g2"></div>
+    </div>
+    <div class="hero-content">
+        <div class="hero-badge" aria-label="Teknologi yang digunakan">
+            <i class="fas fa-microchip" aria-hidden="true"></i>
+            mBERT &bull; mBART &bull; NLP &bull; Social Network Analysis
+        </div>
+        <h1 class="hero-title" id="hero-title">
+            Deteksi <span class="text-gradient">Cyberbullying</span><br>
+            dengan Kecerdasan Buatan
+        </h1>
+        <p class="hero-subtitle">
+            Sistem berbasis deep learning yang menganalisis teks media sosial
+            menggunakan model multilingual mBERT dan mBART,
+            dikombinasikan dengan Social Network Analysis untuk mengidentifikasi
+            aktor dominan penyebar cyberbullying.
+        </p>
+        <div class="hero-stats" aria-label="Statistik dataset penelitian">
+            <div class="hero-stat">
+                <span class="hero-stat-num" id="stat-tweets">47.692</span>
+                <span class="hero-stat-label">Tweet Dataset</span>
+            </div>
+            <div class="hero-stat-divider" aria-hidden="true"></div>
+            <div class="hero-stat">
+                <span class="hero-stat-num">6</span>
+                <span class="hero-stat-label">Kategori</span>
+            </div>
+            <div class="hero-stat-divider" aria-hidden="true"></div>
+            <div class="hero-stat">
+                <span class="hero-stat-num">2</span>
+                <span class="hero-stat-label">Model AI</span>
+            </div>
+            <div class="hero-stat-divider" aria-hidden="true"></div>
+            <div class="hero-stat">
+                <span class="hero-stat-num" id="stat-best-model">{{ model_status.best }}</span>
+                <span class="hero-stat-label">Model Terbaik</span>
+            </div>
+        </div>
+        <div class="hero-actions">
+            <button class="btn-primary" id="hero-cta-detect" aria-label="Mulai deteksi teks cyberbullying">
+                <i class="fas fa-play" aria-hidden="true"></i>
+                Mulai Deteksi
+            </button>
+            <button class="btn-secondary" id="hero-cta-compare" aria-label="Lihat perbandingan model">
+                <i class="fas fa-chart-line" aria-hidden="true"></i>
+                Lihat Hasil Penelitian
+            </button>
+        </div>
+    </div>
+</section>
+
+<!-- ============================
+     MAIN CONTENT — TABS
+============================= -->
+<main class="main-content" id="main-content" role="main">
+
+    <!-- ============================
+         TAB 1: DETEKSI TEKS
+    ============================= -->
+    <section class="tab-panel active" id="tab-detect" role="tabpanel" aria-labelledby="nav-detect">
+        <div class="section-header">
+            <div class="section-icon"><i class="fas fa-magnifying-glass" aria-hidden="true"></i></div>
+            <div>
+                <h2 class="section-title">Deteksi Teks Cyberbullying</h2>
+                <p class="section-subtitle">Masukkan teks tweet atau komentar untuk dianalisis</p>
+            </div>
+        </div>
+
+        <div class="detect-grid">
+            <!-- Input Panel -->
+            <div class="card glass-card" id="detect-input-card">
+                <div class="card-header">
+                    <i class="fas fa-keyboard" aria-hidden="true"></i>
+                    <span>Input Teks</span>
+                </div>
+
+                <div class="model-selector" role="group" aria-label="Pilih model AI">
+                    <label class="model-option active" id="label-mbert">
+                        <input type="radio" name="model-choice" value="mbert" checked
+                               id="radio-mbert" aria-label="Gunakan model mBERT">
+                        <div class="model-option-content">
+                            <i class="fas fa-robot" aria-hidden="true"></i>
+                            <div>
+                                <strong>mBERT</strong>
+                                <span>bert-base-multilingual-cased</span>
+                            </div>
+                        </div>
+                    </label>
+                    <label class="model-option" id="label-mbart">
+                        <input type="radio" name="model-choice" value="mbart"
+                               id="radio-mbart" aria-label="Gunakan model mBART">
+                        <div class="model-option-content">
+                            <i class="fas fa-brain" aria-hidden="true"></i>
+                            <div>
+                                <strong>mBART</strong>
+                                <span>facebook/mbart-large-cc25</span>
+                            </div>
+                        </div>
+                    </label>
+                    <label class="model-option" id="label-both">
+                        <input type="radio" name="model-choice" value="both"
+                               id="radio-both" aria-label="Bandingkan kedua model">
+                        <div class="model-option-content">
+                            <i class="fas fa-code-compare" aria-hidden="true"></i>
+                            <div>
+                                <strong>Kedua Model</strong>
+                                <span>Bandingkan hasil</span>
+                            </div>
+                        </div>
+                    </label>
+                </div>
+
+                <div class="input-wrapper">
+                    <textarea
+                        id="detect-textarea"
+                        class="detect-textarea"
+                        placeholder="Ketik atau tempel teks tweet di sini... (maksimum 2000 karakter)"
+                        maxlength="2000"
+                        rows="6"
+                        aria-label="Teks untuk dianalisis"
+                        aria-describedby="char-count-info"
+                    ></textarea>
+                    <div class="textarea-footer">
+                        <span class="char-count" id="char-count" aria-live="polite" aria-atomic="true">0 / 2000</span>
+                        <button class="btn-clear" id="btn-clear-text" type="button" aria-label="Hapus teks">
+                            <i class="fas fa-trash-can" aria-hidden="true"></i> Hapus
+                        </button>
+                    </div>
+                </div>
+
+                <div class="example-tweets" aria-label="Contoh tweet untuk dicoba">
+                    <p class="example-label">Coba contoh teks:</p>
+                    <div class="example-chips">
+                        <button class="example-chip" data-text="You are so ugly and should just disappear, nobody likes you!" type="button">
+                            Contoh Bullying
+                        </button>
+                        <button class="example-chip" data-text="Had a great day at the park with friends today!" type="button">
+                            Contoh Normal
+                        </button>
+                        <button class="example-chip" data-text="Old people should not be allowed to use technology, they are too slow and stupid" type="button">
+                            Age Bullying
+                        </button>
+                        <button class="example-chip" data-text="That religion is backward and all its followers are terrorists" type="button">
+                            Religion Bullying
+                        </button>
+                    </div>
+                </div>
+
+                <button class="btn-detect" id="btn-detect" type="button" aria-label="Analisis teks sekarang">
+                    <i class="fas fa-shield-halved" aria-hidden="true"></i>
+                    <span id="btn-detect-text">Analisis Teks</span>
+                    <span class="btn-loading-spinner" id="detect-spinner" aria-hidden="true" style="display:none;">
+                        <i class="fas fa-circle-notch fa-spin"></i>
+                    </span>
+                </button>
+            </div>
+
+            <!-- Result Panel -->
+            <div class="card glass-card" id="detect-result-card" aria-live="polite" aria-atomic="true">
+                <div class="card-header">
+                    <i class="fas fa-chart-pie" aria-hidden="true"></i>
+                    <span>Hasil Analisis</span>
+                </div>
+
+                <div class="result-placeholder" id="result-placeholder">
+                    <div class="placeholder-icon" aria-hidden="true">
+                        <i class="fas fa-magnifying-glass"></i>
+                    </div>
+                    <p>Masukkan teks dan klik <strong>Analisis Teks</strong> untuk melihat hasil</p>
+                </div>
+
+                <div class="result-content" id="result-content" style="display:none;">
+                    <!-- Label utama -->
+                    <div class="result-main" id="result-main-container">
+                        <div class="result-verdict-icon" id="result-verdict-icon" aria-hidden="true"></div>
+                        <div class="result-verdict-info">
+                            <div class="result-verdict-label" id="result-verdict-label"></div>
+                            <div class="result-verdict-desc" id="result-verdict-desc"></div>
+                        </div>
+                    </div>
+
+                    <!-- Confidence bar -->
+                    <div class="confidence-section">
+                        <div class="confidence-header">
+                            <span>Tingkat Kepercayaan</span>
+                            <span class="confidence-value" id="confidence-value"></span>
+                        </div>
+                        <div class="confidence-bar-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="confidence-bar-aria">
+                            <div class="confidence-bar-fill" id="confidence-bar-fill"></div>
+                        </div>
+                    </div>
+
+                    <!-- Skor semua kategori -->
+                    <div class="all-scores-section">
+                        <p class="all-scores-title">Skor per Kategori</p>
+                        <div class="all-scores-grid" id="all-scores-grid"></div>
+                    </div>
+                </div>
+
+                <!-- Hasil kedua model (mode "both") -->
+                <div class="result-both" id="result-both" style="display:none;" aria-live="polite">
+                    <div class="result-both-card" id="result-both-mbert">
+                        <div class="both-model-name">🤖 mBERT</div>
+                        <div class="both-verdict" id="both-verdict-mbert"></div>
+                        <div class="both-confidence" id="both-conf-mbert"></div>
+                    </div>
+                    <div class="result-both-divider" aria-hidden="true"><i class="fas fa-vs"></i></div>
+                    <div class="result-both-card" id="result-both-mbart">
+                        <div class="both-model-name">🧠 mBART</div>
+                        <div class="both-verdict" id="both-verdict-mbart"></div>
+                        <div class="both-confidence" id="both-conf-mbart"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Kategori Info Cards -->
+        <div class="categories-section" aria-label="Penjelasan kategori cyberbullying">
+            <h3 class="categories-title">Kategori Cyberbullying yang Terdeteksi</h3>
+            <div class="categories-grid">
+                <div class="cat-card" style="--cat-color: #FF6584;">
+                    <div class="cat-icon" aria-hidden="true">👴</div>
+                    <div class="cat-name">Age Bullying</div>
+                    <div class="cat-desc">Perundungan berbasis usia</div>
+                </div>
+                <div class="cat-card" style="--cat-color: #FFB347;">
+                    <div class="cat-icon" aria-hidden="true">🌍</div>
+                    <div class="cat-name">Ethnicity Bullying</div>
+                    <div class="cat-desc">Perundungan berbasis etnis/ras</div>
+                </div>
+                <div class="cat-card" style="--cat-color: #87CEEB;">
+                    <div class="cat-icon" aria-hidden="true">⚧</div>
+                    <div class="cat-name">Gender Bullying</div>
+                    <div class="cat-desc">Perundungan berbasis gender</div>
+                </div>
+                <div class="cat-card" style="--cat-color: #43B89C;">
+                    <div class="cat-icon" aria-hidden="true">✅</div>
+                    <div class="cat-name">Not Cyberbullying</div>
+                    <div class="cat-desc">Teks normal/aman</div>
+                </div>
+                <div class="cat-card" style="--cat-color: #DDA0DD;">
+                    <div class="cat-icon" aria-hidden="true">⚠️</div>
+                    <div class="cat-name">Other Bullying</div>
+                    <div class="cat-desc">Cyberbullying jenis lainnya</div>
+                </div>
+                <div class="cat-card" style="--cat-color: #6C63FF;">
+                    <div class="cat-icon" aria-hidden="true">✡</div>
+                    <div class="cat-name">Religion Bullying</div>
+                    <div class="cat-desc">Perundungan berbasis agama</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================
+         TAB 2: PERBANDINGAN MODEL
+    ============================= -->
+    <section class="tab-panel" id="tab-compare" role="tabpanel" aria-labelledby="nav-compare" hidden>
+        <div class="section-header">
+            <div class="section-icon"><i class="fas fa-chart-bar" aria-hidden="true"></i></div>
+            <div>
+                <h2 class="section-title">Perbandingan Model mBERT vs mBART</h2>
+                <p class="section-subtitle">Menjawab Rumusan Masalah 2 &amp; 3</p>
+            </div>
+        </div>
+
+        <!-- Metrik Cards -->
+        <div class="metrics-overview" id="metrics-overview" aria-label="Ringkasan metrik evaluasi">
+            <div class="metric-card" id="mc-loading" style="grid-column: 1/-1; text-align:center; padding:2rem;">
+                <i class="fas fa-circle-notch fa-spin" style="font-size:2rem; color:var(--purple);" aria-hidden="true"></i>
+                <p>Memuat data perbandingan...</p>
+            </div>
+        </div>
+
+        <!-- Chart Area -->
+        <div class="charts-grid">
+            <div class="card glass-card chart-card">
+                <div class="card-header">
+                    <i class="fas fa-chart-bar" aria-hidden="true"></i>
+                    <span>Perbandingan Metrik Evaluasi</span>
+                </div>
+                <div class="chart-container" role="img" aria-label="Bar chart perbandingan metrik mBERT vs mBART">
+                    <canvas id="chart-comparison" aria-hidden="true"></canvas>
+                </div>
+            </div>
+
+            <div class="card glass-card chart-card">
+                <div class="card-header">
+                    <i class="fas fa-chart-radar" aria-hidden="true"></i>
+                    <span>Radar Chart Perbandingan</span>
+                </div>
+                <div class="chart-container" role="img" aria-label="Radar chart perbandingan metrik mBERT vs mBART">
+                    <canvas id="chart-radar" aria-hidden="true"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabel Perbandingan -->
+        <div class="card glass-card" id="comparison-table-card">
+            <div class="card-header">
+                <i class="fas fa-table" aria-hidden="true"></i>
+                <span>Tabel Perbandingan Lengkap</span>
+                <div class="best-model-badge" id="best-model-badge" aria-live="polite"></div>
+            </div>
+            <div class="table-wrapper" role="region" aria-label="Tabel perbandingan model">
+                <table class="comparison-table" id="comparison-table" aria-describedby="table-caption">
+                    <caption id="table-caption" class="sr-only">Tabel perbandingan performa model mBERT dan mBART pada test set</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Model</th>
+                            <th scope="col">Accuracy</th>
+                            <th scope="col">Precision</th>
+                            <th scope="col">Recall</th>
+                            <th scope="col">F1-Score</th>
+                        </tr>
+                    </thead>
+                    <tbody id="comparison-tbody">
+                        <tr>
+                            <td colspan="5" style="text-align:center; padding:2rem; color: var(--text-muted);">
+                                Jalankan notebook terlebih dahulu untuk melihat data perbandingan
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Gambar dari Notebook -->
+        <div class="notebook-images" aria-label="Gambar hasil dari notebook Jupyter">
+            <h3 class="section-subtitle" style="margin-bottom:1.5rem;">Visualisasi dari Notebook Penelitian</h3>
+            <div class="img-gallery">
+                <div class="img-gallery-item">
+                    <button class="img-gallery-btn" id="img-btn-mbert-cm" type="button"
+                            data-img="mbert_confusion_matrix.png"
+                            aria-label="Lihat confusion matrix mBERT">
+                        <i class="fas fa-grid-2" aria-hidden="true"></i>
+                        Confusion Matrix mBERT
+                    </button>
+                </div>
+                <div class="img-gallery-item">
+                    <button class="img-gallery-btn" id="img-btn-mbart-cm" type="button"
+                            data-img="mbart_confusion_matrix.png"
+                            aria-label="Lihat confusion matrix mBART">
+                        <i class="fas fa-grid-2" aria-hidden="true"></i>
+                        Confusion Matrix mBART
+                    </button>
+                </div>
+                <div class="img-gallery-item">
+                    <button class="img-gallery-btn" id="img-btn-mbert-hist" type="button"
+                            data-img="mbert_training_history.png"
+                            aria-label="Lihat training history mBERT">
+                        <i class="fas fa-chart-line" aria-hidden="true"></i>
+                        Training History mBERT
+                    </button>
+                </div>
+                <div class="img-gallery-item">
+                    <button class="img-gallery-btn" id="img-btn-mbart-hist" type="button"
+                            data-img="mbart_training_history.png"
+                            aria-label="Lihat training history mBART">
+                        <i class="fas fa-chart-line" aria-hidden="true"></i>
+                        Training History mBART
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Image Modal -->
+        <div class="img-modal" id="img-modal" role="dialog" aria-modal="true" aria-label="Gambar hasil penelitian" hidden>
+            <div class="img-modal-backdrop" id="img-modal-backdrop"></div>
+            <div class="img-modal-content">
+                <button class="img-modal-close" id="img-modal-close" type="button" aria-label="Tutup gambar">
+                    <i class="fas fa-xmark" aria-hidden="true"></i>
+                </button>
+                <img class="img-modal-img" id="img-modal-img" src="" alt="Visualisasi hasil penelitian">
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================
+         TAB 3: ANALISIS JARINGAN SNA
+    ============================= -->
+    <section class="tab-panel" id="tab-sna" role="tabpanel" aria-labelledby="nav-sna" hidden>
+        <div class="section-header">
+            <div class="section-icon"><i class="fas fa-diagram-project" aria-hidden="true"></i></div>
+            <div>
+                <h2 class="section-title">Social Network Analysis (SNA)</h2>
+                <p class="section-subtitle">Menjawab Rumusan Masalah 4 — Identifikasi aktor dominan penyebar cyberbullying</p>
+            </div>
+        </div>
+
+        <!-- SNA Info Cards -->
+        <div class="sna-info-grid" id="sna-info-grid" aria-label="Statistik jaringan sosial" aria-live="polite">
+            <div class="sna-info-card" id="sna-card-nodes">
+                <div class="sna-info-icon" aria-hidden="true"><i class="fas fa-circle-nodes"></i></div>
+                <div class="sna-info-value" id="sna-val-nodes">—</div>
+                <div class="sna-info-label">Total Node (Pengguna)</div>
+            </div>
+            <div class="sna-info-card" id="sna-card-edges">
+                <div class="sna-info-icon" aria-hidden="true"><i class="fas fa-share-nodes"></i></div>
+                <div class="sna-info-value" id="sna-val-edges">—</div>
+                <div class="sna-info-label">Total Edge (Interaksi)</div>
+            </div>
+            <div class="sna-info-card" id="sna-card-density">
+                <div class="sna-info-icon" aria-hidden="true"><i class="fas fa-network-wired"></i></div>
+                <div class="sna-info-value" id="sna-val-density">—</div>
+                <div class="sna-info-label">Kepadatan Jaringan</div>
+            </div>
+            <div class="sna-info-card" id="sna-card-dominant">
+                <div class="sna-info-icon" aria-hidden="true"><i class="fas fa-crown"></i></div>
+                <div class="sna-info-value" id="sna-val-dominant">—</div>
+                <div class="sna-info-label">Aktor Paling Dominan</div>
+            </div>
+        </div>
+
+        <!-- Network Graph Image + Table -->
+        <div class="sna-main-grid">
+            <!-- Network Visualization (gambar dari notebook) -->
+            <div class="card glass-card">
+                <div class="card-header">
+                    <i class="fas fa-diagram-project" aria-hidden="true"></i>
+                    <span>Visualisasi Jaringan Sosial</span>
+                </div>
+                <div class="sna-graph-container" id="sna-graph-container"
+                     role="img" aria-label="Visualisasi network graph penyebaran cyberbullying">
+                    <div class="sna-graph-placeholder" id="sna-graph-placeholder">
+                        <i class="fas fa-circle-notch fa-spin" style="font-size: 2.5rem; color: var(--purple);" aria-hidden="true"></i>
+                        <p>Memuat visualisasi jaringan...</p>
+                    </div>
+                    <img class="sna-graph-img" id="sna-graph-img" src="" alt="Network graph Social Network Analysis" style="display:none;">
+                </div>
+                <div class="sna-legend" aria-label="Legenda warna kategori">
+                    <div class="sna-legend-item"><span style="background:#FF6584"></span>Age</div>
+                    <div class="sna-legend-item"><span style="background:#FFB347"></span>Ethnicity</div>
+                    <div class="sna-legend-item"><span style="background:#87CEEB"></span>Gender</div>
+                    <div class="sna-legend-item"><span style="background:#43B89C"></span>Not Bullying</div>
+                    <div class="sna-legend-item"><span style="background:#DDA0DD"></span>Other</div>
+                    <div class="sna-legend-item"><span style="background:#6C63FF"></span>Religion</div>
+                </div>
+            </div>
+
+            <!-- Top Actors Table -->
+            <div class="card glass-card">
+                <div class="card-header">
+                    <i class="fas fa-trophy" aria-hidden="true"></i>
+                    <span>Top 20 Aktor Dominan Penyebar Cyberbullying</span>
+                </div>
+                <div class="table-wrapper" role="region" aria-label="Tabel aktor dominan">
+                    <table class="sna-table" id="sna-actors-table" aria-describedby="sna-table-caption">
+                        <caption id="sna-table-caption" class="sr-only">Daftar 20 aktor paling dominan dalam penyebaran cyberbullying berdasarkan metrik sentralitas</caption>
+                        <thead>
+                            <tr>
+                                <th scope="col">Rank</th>
+                                <th scope="col">Node ID</th>
+                                <th scope="col">Kategori Dominan</th>
+                                <th scope="col">Dominance Score</th>
+                                <th scope="col">PageRank</th>
+                                <th scope="col">Betweenness</th>
+                            </tr>
+                        </thead>
+                        <tbody id="sna-actors-tbody">
+                            <tr>
+                                <td colspan="6" style="text-align:center; padding:2rem; color:var(--text-muted);">
+                                    <i class="fas fa-circle-notch fa-spin" aria-hidden="true"></i> Memuat data SNA...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- SNA Analisis Lanjutan (gambar dari notebook) -->
+        <div class="card glass-card" style="margin-top: 2rem;">
+            <div class="card-header">
+                <i class="fas fa-chart-column" aria-hidden="true"></i>
+                <span>Analisis Sentralitas Lanjutan</span>
+            </div>
+            <div class="sna-graph-container" style="height: 400px;"
+                 role="img" aria-label="Visualisasi analisis sentralitas jaringan">
+                <div class="sna-graph-placeholder" id="sna-centrality-placeholder">
+                    <i class="fas fa-circle-notch fa-spin" style="font-size: 2.5rem; color: var(--purple);" aria-hidden="true"></i>
+                    <p>Memuat analisis sentralitas...</p>
+                </div>
+                <img class="sna-graph-img" id="sna-centrality-img" src="" alt="Analisis sentralitas SNA" style="display:none;">
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================
+         TAB 4: ANALISIS CSV BATCH
+    ============================= -->
+    <section class="tab-panel" id="tab-batch" role="tabpanel" aria-labelledby="nav-batch" hidden>
+        <div class="section-header">
+            <div class="section-icon"><i class="fas fa-file-csv" aria-hidden="true"></i></div>
+            <div>
+                <h2 class="section-title">Analisis Batch dari File CSV</h2>
+                <p class="section-subtitle">Upload file CSV berisi teks tweet untuk dianalisis secara massal</p>
+            </div>
+        </div>
+
+        <div class="batch-grid">
+            <!-- Upload Panel -->
+            <div class="card glass-card">
+                <div class="card-header">
+                    <i class="fas fa-cloud-upload-alt" aria-hidden="true"></i>
+                    <span>Upload File CSV</span>
+                </div>
+
+                <form id="batch-form" novalidate aria-label="Form upload CSV untuk analisis batch">
+                    <!-- CSRF Token (tersembunyi) -->
+                    <input type="hidden" id="batch-csrf" name="csrf_token">
+
+                    <div class="upload-dropzone" id="upload-dropzone"
+                         role="button" tabindex="0"
+                         aria-label="Area upload file CSV, klik atau drag and drop">
+                        <div class="upload-icon" aria-hidden="true"><i class="fas fa-cloud-arrow-up"></i></div>
+                        <p class="upload-title">Drag &amp; Drop file CSV di sini</p>
+                        <p class="upload-subtitle">atau klik untuk memilih file</p>
+                        <p class="upload-note">Format: CSV | Kolom: tweet_text | Maks: 10MB | Maks 200 baris dianalisis</p>
+                        <input type="file" id="csv-file-input" accept=".csv" style="display:none;"
+                               aria-label="Pilih file CSV">
+                    </div>
+
+                    <div class="batch-model-select" role="group" aria-label="Pilih model untuk analisis batch">
+                        <label for="batch-model-select" style="color: var(--text-secondary); margin-bottom: 0.5rem; display:block;">
+                            Model yang digunakan:
+                        </label>
+                        <select id="batch-model-select" name="model" class="batch-select"
+                                aria-label="Pilih model AI untuk analisis batch">
+                            <option value="mbert">mBERT (bert-base-multilingual-cased)</option>
+                            <option value="mbart">mBART (facebook/mbart-large-cc25)</option>
+                        </select>
+                    </div>
+
+                    <div class="file-info" id="file-info" style="display:none;" aria-live="polite">
+                        <i class="fas fa-file-csv" aria-hidden="true"></i>
+                        <span id="file-info-name"></span>
+                        <span id="file-info-size" class="file-size-badge"></span>
+                    </div>
+
+                    <button type="submit" class="btn-detect" id="btn-batch-analyze"
+                            aria-label="Mulai analisis batch" disabled>
+                        <i class="fas fa-play" aria-hidden="true"></i>
+                        <span id="batch-btn-text">Pilih File Terlebih Dahulu</span>
+                        <span class="btn-loading-spinner" id="batch-spinner" aria-hidden="true" style="display:none;">
+                            <i class="fas fa-circle-notch fa-spin"></i>
+                        </span>
+                    </button>
+                </form>
+            </div>
+
+            <!-- Batch Results Panel -->
+            <div class="card glass-card" id="batch-results-card">
+                <div class="card-header">
+                    <i class="fas fa-chart-pie" aria-hidden="true"></i>
+                    <span>Hasil Analisis Batch</span>
+                </div>
+
+                <div class="result-placeholder" id="batch-placeholder">
+                    <div class="placeholder-icon" aria-hidden="true"><i class="fas fa-file-csv"></i></div>
+                    <p>Upload file CSV untuk melihat hasil analisis</p>
+                </div>
+
+                <div id="batch-results" style="display:none;" aria-live="polite" aria-atomic="true">
+                    <!-- Summary Stats -->
+                    <div class="batch-summary" id="batch-summary" aria-label="Ringkasan hasil analisis batch">
+                        <div class="batch-stat safe">
+                            <div class="batch-stat-num" id="bs-safe">0</div>
+                            <div class="batch-stat-label">Aman</div>
+                        </div>
+                        <div class="batch-stat danger">
+                            <div class="batch-stat-num" id="bs-danger">0</div>
+                            <div class="batch-stat-label">Cyberbullying</div>
+                        </div>
+                        <div class="batch-stat total">
+                            <div class="batch-stat-num" id="bs-total">0</div>
+                            <div class="batch-stat-label">Total Dianalisis</div>
+                        </div>
+                    </div>
+
+                    <!-- Category Chart -->
+                    <div class="chart-container" style="height: 200px;" role="img" aria-label="Chart distribusi kategori hasil batch">
+                        <canvas id="batch-chart" aria-hidden="true"></canvas>
+                    </div>
+
+                    <!-- Results Table -->
+                    <div class="table-wrapper" style="max-height: 350px; overflow-y: auto;"
+                         role="region" aria-label="Detail hasil analisis teks">
+                        <table class="sna-table" id="batch-results-table" aria-describedby="batch-table-caption">
+                            <caption id="batch-table-caption" class="sr-only">Detail hasil analisis teks dari file CSV yang diunggah</caption>
+                            <thead>
+                                <tr>
+                                    <th scope="col">#</th>
+                                    <th scope="col">Teks (Preview)</th>
+                                    <th scope="col">Kategori</th>
+                                    <th scope="col">Confidence</th>
+                                    <th scope="col">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="batch-results-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<!-- ============================
+     FOOTER
+============================= -->
+<footer class="footer" role="contentinfo">
+    <div class="footer-content">
+        <div class="footer-brand">
+            <i class="fas fa-shield-halved" aria-hidden="true"></i>
+            <span>CyberShield</span>
+        </div>
+        <p class="footer-text">
+            Penelitian Skripsi: Analisis dan Deteksi Cyberbullying pada Media Sosial<br>
+            Menggunakan Natural Language Processing dan Social Network Analysis
+        </p>
+        <div class="footer-tech" aria-label="Teknologi yang digunakan">
+            <span class="tech-badge">mBERT</span>
+            <span class="tech-badge">mBART</span>
+            <span class="tech-badge">PyTorch</span>
+            <span class="tech-badge">HuggingFace</span>
+            <span class="tech-badge">NetworkX</span>
+            <span class="tech-badge">Flask</span>
+        </div>
+    </div>
+</footer>
+
+<!-- Chart.js (SRI hash untuk CDN security) -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"
+        referrerpolicy="no-referrer"></script>
+
+<script src="/static/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+{
+  "label_names": [
+    "age",
+    "ethnicity",
+    "gender",
+    "not_cyberbullying",
+    "other_cyberbullying",
+    "religion"
+  ],
+  "label2id": {
+    "age": 0,
+    "ethnicity": 1,
+    "gender": 2,
+    "not_cyberbullying": 3,
+    "other_cyberbullying": 4,
+    "religion": 5
+  },
+  "id2label": {
+    "0": "age",
+    "1": "ethnicity",
+    "2": "gender",
+    "3": "not_cyberbullying",
+    "4": "other_cyberbullying",
+    "5": "religion"
+  },
+  "num_labels": 6,
+  "best_model": "mBART",
+  "mbert": {
+    "model_name": "bert-base-multilingual-cased",
+    "max_len": 128,
+    "batch_size": 16,
+    "epochs": 3,
+    "learning_rate": 2e-05,
+    "test_metrics": {
+      "loss": 0.37354322441440124,
+      "accuracy": 0.8689858325150792,
+      "precision": 0.8681113054548788,
+      "recall": 0.8689858325150792,
+      "f1": 0.8677067363699081
+    }
+  },
+  "mbart": {
+    "model_name": "facebook/mbart-large-cc25",
+    "max_len": 128,
+    "batch_size": 8,
+    "epochs": 3,
+    "learning_rate": 1e-05,
+    "test_metrics": {
+      "loss": 0.40578703734085986,
+      "accuracy": 0.881189507644831,
+      "precision": 0.881250270112423,
+      "recall": 0.881189507644831,
+      "f1": 0.878939442546383
+    }
+  },
+  "sna": {
+    "num_nodes": 2341,
+    "num_edges": 1649,
+    "density": 0.0003010255680054911
+  }
+}

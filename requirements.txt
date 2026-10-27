@@ -1,0 +1,45 @@
+# ============================================================
+# Cyberbullying Detection System - Requirements
+# Kompatibel dengan Python 3.10 - 3.14
+# ============================================================
+
+# Core Data Science (versi fleksibel untuk kompatibilitas Python 3.14)
+pandas>=2.2.0
+numpy>=1.26.4
+scikit-learn>=1.4.0
+matplotlib>=3.8.0
+seaborn>=0.13.0
+wordcloud>=1.9.0
+
+# Deep Learning & NLP
+torch>=2.2.0
+transformers>=4.40.0
+datasets>=2.19.0
+tokenizers>=0.19.0
+sentencepiece>=0.1.99
+accelerate>=0.29.0
+
+# Social Network Analysis
+networkx>=3.3
+scipy>=1.13.0
+
+# Jupyter
+jupyter>=1.0.0
+ipykernel>=6.29.0
+ipywidgets>=8.1.0
+tqdm>=4.66.0
+
+# Flask Web Framework
+flask>=3.0.0
+flask-limiter>=3.5.0
+flask-wtf>=1.2.0
+flask-cors>=4.0.0
+werkzeug>=3.0.0
+
+# Security
+python-dotenv>=1.0.0
+cryptography>=42.0.0
+
+# Utilities
+pillow>=10.0.0
+requests>=2.31.0
